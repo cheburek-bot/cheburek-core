@@ -43,7 +43,7 @@ class Chain:
         words = [word for word in chain if word != "__START__"]
 
         if not start_choices:
-            raise ValueError("The word chain is empty")
+            raise IndexError("The word chain is empty")
 
         if words and random.random() < 0.1:
             first_word = random.choice(words)

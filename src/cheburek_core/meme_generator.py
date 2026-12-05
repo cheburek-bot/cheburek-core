@@ -1,10 +1,5 @@
-import io
-import os
 import random
 import textwrap
-from importlib import resources
-from importlib.resources import as_file
-from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -16,6 +11,15 @@ TEMPLATE_DEMOTIVATOR = "assets/images/demotivator.jpg"
 
 
 class MemeGenerator:
+    def __init__(self) -> None:
+        self.guilds: dict[str, list[Image.Image]] = {}
+
+    def get_guild(self, guild_id: str) -> list[Image.Image]:
+        if guild_id not in self.guilds:
+            self.guilds[guild_id] = []
+
+        return self.guilds[guild_id]
+
     def create_fresco(self, message: str) -> Image.Image:
         font = ImageFont.truetype(FONT_TIMES, 20)
         tmpl = Image.open(TEMPLATE_FRESCO)
@@ -37,10 +41,9 @@ class MemeGenerator:
 
         return tmpl
 
-    def create_demotivator(self, message: str, image_path: str) -> Image.Image:
+    def create_demotivator(self, message: str, img: Image.Image) -> Image.Image:
         font = ImageFont.truetype(FONT_TIMES, 120)
 
-        img = Image.open(image_path)
         img = img.resize((1576, 1479))
 
         tmpl = Image.open(TEMPLATE_DEMOTIVATOR)
@@ -63,10 +66,11 @@ class MemeGenerator:
 
         return tmpl
 
-    def create_meme(self, message1: str, message2: str, image_path: str) -> Image.Image:
+    def create_meme(
+        self, message1: str, message2: str, img: Image.Image
+    ) -> Image.Image:
         font = ImageFont.truetype(FONT_IMPACT, 36)
 
-        img = Image.open(image_path)
         img = img.resize((640, 480), Image.Resampling.LANCZOS)
         draw = ImageDraw.Draw(img)
 
@@ -102,17 +106,19 @@ class MemeGenerator:
 
         return img
 
-    def get_random_image_path(self, guild_id: str) -> str:
-        images_dir = f"./data/{guild_id}/images"
+    def save_image(self, guild_id: str, image: Image.Image) -> None:
+        self.get_guild(guild_id).append(image)
 
-        image_dir = Path(images_dir)
-        image_dir.mkdir(parents=True, exist_ok=True)
+    def get_random_image(self, guild_id: str) -> Image.Image:
+        guild = self.get_guild(guild_id)
 
-        images = os.listdir(images_dir)
-        return f"{images_dir}/{random.choice(images)}"
+        if not guild:
+            raise IndexError("The image list is empty")
+
+        return random.choice(guild)
 
     def get_images_count(self, guild_id: str) -> int:
-        images_dir = Path(f"data/{guild_id}/images")
-        images_dir.mkdir(parents=True, exist_ok=True)
+        if not guild_id in self.guilds:
+            return 0
 
-        return len(os.listdir(images_dir))
+        return len(self.get_guild(guild_id))
