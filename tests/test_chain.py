@@ -21,14 +21,14 @@ def test_empty_chain(chain: Chain):
 
 
 def test_word_processing(chain: Chain):
-    chain.process_words(["hello", "world"], GUILD_ID)
+    chain.process_words(GUILD_ID, ["hello", "world"])
     assert chain.get_words_count(GUILD_ID) == 2
     assert chain.get_links_count(GUILD_ID) == 3
 
 
 def test_generation(chain: Chain):
     words = ["hello", "beautiful", "testing", "world"]
-    chain.process_words(words, GUILD_ID)
+    chain.process_words(GUILD_ID, words)
     message = chain.generate_message(2, GUILD_ID).split(" ")
     assert len(message) > 0
     assert all(item in words for item in message)
