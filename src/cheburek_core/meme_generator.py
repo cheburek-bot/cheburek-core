@@ -11,14 +11,47 @@ TEMPLATE_DEMOTIVATOR = "assets/images/demotivator.jpg"
 
 
 class MemeGenerator:
-    def __init__(self) -> None:
-        self.guilds: dict[str, list[Image.Image]] = {}
+    def __init__(self, max_images_size_per_guild: float = 10 * 1024**2) -> None:
+        self.images: dict[str, list[Image.Image]] = {}
+        self.max_images_size_per_guild = max_images_size_per_guild
 
-    def get_guild(self, guild_id: str) -> list[Image.Image]:
-        if guild_id not in self.guilds:
-            self.guilds[guild_id] = []
+    def get_images(self, guild_id: str) -> list[Image.Image]:
+        if guild_id not in self.images:
+            self.images[guild_id] = []
 
-        return self.guilds[guild_id]
+        return self.images[guild_id]
+
+    def get_images_size(self, guild_id: str) -> int:
+        return sum(len(img.tobytes()) for img in self.get_images(guild_id))
+
+    def save_image(self, guild_id: str, image: Image.Image) -> None:
+        guild = self.get_images(guild_id)
+
+        max_size = self.max_images_size_per_guild
+        image_size = len(image.tobytes())
+
+        if image_size > max_size:
+            return
+
+        guild_size = self.get_images_size(guild_id)
+
+        # Remove oldest images until the new image fits.
+        while guild and guild_size + image_size > max_size:
+            oldest = guild.pop(0)
+            guild_size -= len(oldest.tobytes())
+
+        guild.append(image)
+
+    def get_random_image(self, guild_id: str) -> Image.Image:
+        guild = self.get_images(guild_id)
+
+        if not guild:
+            raise IndexError("The image list is empty")
+
+        return random.choice(guild)
+
+    def get_images_count(self, guild_id: str) -> int:
+        return len(self.get_images(guild_id))
 
     def create_fresco(self, message: str) -> Image.Image:
         font = ImageFont.truetype(FONT_TIMES, 20)
@@ -105,20 +138,3 @@ class MemeGenerator:
         )
 
         return img
-
-    def save_image(self, guild_id: str, image: Image.Image) -> None:
-        self.get_guild(guild_id).append(image)
-
-    def get_random_image(self, guild_id: str) -> Image.Image:
-        guild = self.get_guild(guild_id)
-
-        if not guild:
-            raise IndexError("The image list is empty")
-
-        return random.choice(guild)
-
-    def get_images_count(self, guild_id: str) -> int:
-        if not guild_id in self.guilds:
-            return 0
-
-        return len(self.get_guild(guild_id))
