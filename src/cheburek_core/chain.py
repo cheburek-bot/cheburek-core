@@ -11,7 +11,7 @@ class Chain:
 
         return self.chains[guild_id]
 
-    def process_words(self, words: list[str], guild_id: str) -> None:
+    def process_words(self, guild_id: str, words: list[str]) -> None:
         if not words:
             return
 
