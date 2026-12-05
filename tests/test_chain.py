@@ -15,6 +15,11 @@ def test_chain_creation(chain: Chain):
     assert GUILD_ID in chain.chains
 
 
+def test_empty_chain(chain: Chain):
+    with pytest.raises(IndexError):
+        chain.generate_message(5, GUILD_ID)
+
+
 def test_word_processing(chain: Chain):
     chain.process_words(["hello", "world"], GUILD_ID)
     assert chain.get_words_count(GUILD_ID) == 2
