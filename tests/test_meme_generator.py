@@ -1,7 +1,7 @@
 import pytest
 from PIL import Image
 
-from cheburek_core import MemeGenerator
+from cheburek_core import MemeGenerator, errors
 
 
 @pytest.fixture
@@ -61,7 +61,7 @@ def test_get_random_image(generator: MemeGenerator):
 
 
 def test_get_random_image_empty_guild(generator: MemeGenerator):
-    with pytest.raises(IndexError):
+    with pytest.raises(errors.NotEnoughImagesError):
         generator.get_random_image("123")
 
 

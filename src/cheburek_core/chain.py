@@ -1,5 +1,7 @@
 import random
 
+from .errors import NotEnoughWordsError
+
 
 class Chain:
     def __init__(self) -> None:
@@ -33,7 +35,9 @@ class Chain:
             else:
                 chain[word]["__END__"] = chain[word].get("__END__", 0) + 1
 
-    def generate_message(self, max_length: int, guild_id: str) -> str:
+    def generate_message(
+        self, guild_id: str, min_length: int = 2, max_length: int = 10
+    ) -> str:
         chain = self.get_chain(guild_id)
 
         if max_length < 1:
@@ -43,7 +47,7 @@ class Chain:
         words = [word for word in chain if word != "__START__"]
 
         if not start_choices:
-            raise IndexError("The word chain is empty")
+            raise NotEnoughWordsError("The word chain is empty")
 
         if words and random.random() < 0.1:
             first_word = random.choice(words)
@@ -77,7 +81,7 @@ class Chain:
         else:
             raise RuntimeError(f"Generation exceeded {max_steps} steps")
 
-        if len(message) > max_length:
+        if len(message) > random.randint(min_length, max_length):
             left = (max_length + 1) // 2
             right = max_length // 2
             message = message[:left] + (message[-right:] if right else [])

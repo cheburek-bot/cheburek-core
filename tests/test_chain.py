@@ -1,6 +1,6 @@
 import pytest
 
-from cheburek_core import Chain
+from cheburek_core import Chain, errors
 
 GUILD_ID = "1"
 
@@ -16,8 +16,8 @@ def test_chain_creation(chain: Chain):
 
 
 def test_empty_chain(chain: Chain):
-    with pytest.raises(IndexError):
-        chain.generate_message(5, GUILD_ID)
+    with pytest.raises(errors.NotEnoughWordsError):
+        chain.generate_message(GUILD_ID)
 
 
 def test_word_processing(chain: Chain):
@@ -29,6 +29,6 @@ def test_word_processing(chain: Chain):
 def test_generation(chain: Chain):
     words = ["hello", "beautiful", "testing", "world"]
     chain.process_words(GUILD_ID, words)
-    message = chain.generate_message(2, GUILD_ID).split(" ")
+    message = chain.generate_message(GUILD_ID).split(" ")
     assert len(message) > 0
     assert all(item in words for item in message)

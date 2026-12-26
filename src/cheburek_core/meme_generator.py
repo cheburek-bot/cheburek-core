@@ -3,6 +3,8 @@ import textwrap
 
 from PIL import Image, ImageDraw, ImageFont
 
+from .errors import NotEnoughImagesError
+
 FONT_TIMES = "assets/fonts/timesnewromanpsmt.ttf"
 FONT_IMPACT = "assets/fonts/impact.ttf"
 
@@ -46,7 +48,7 @@ class MemeGenerator:
         guild = self.get_images(guild_id)
 
         if not guild:
-            raise IndexError("The image list is empty")
+            raise NotEnoughImagesError("The image list is empty")
 
         return random.choice(guild)
 
