@@ -3,9 +3,7 @@ name = "cheburek-core"
 version = "3.0.0"
 description = "The core library for the Cheburek text generation bot."
 readme = "README.md"
-authors = [
-    { name = "Kirill Siukhin", email = "kirillsiukhin@proton.me" }
-]
+authors = [{ name = "Kirill Siukhin", email = "kirillsiukhin@proton.me" }]
 requires-python = ">=3.14"
 dependencies = ["pillow>=12.3.0"]
 
